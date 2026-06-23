@@ -1,0 +1,105 @@
+<!-- Shopify ZIP Pricing Widget -->
+<!-- Paste this snippet as a Custom Liquid block in your theme editor or directly in sections/main-product.liquid -->
+
+<div class="shopify-zip-pricing-widget" style="margin: 20px 0; padding: 16px; border: 1px solid #e8e8e1; border-radius: 8px; background: #fafafa; font-family: inherit;">
+  <div style="font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: #202223;">
+    <svg style="width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2;" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.792 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+    </svg>
+    Check Location Price
+  </div>
+  
+  <div style="display: flex; gap: 8px;">
+    <input type="text" id="shopify-zip-input" placeholder="Enter ZIP Code (e.g. 75028)" style="flex: 1; padding: 8px 12px; border: 1px solid #c9cccf; border-radius: 4px; font-size: 14px; outline: none;">
+    <button id="shopify-check-price-btn" style="background: #202223; color: #ffffff; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 600;">Check Price</button>
+  </div>
+  
+  <div id="shopify-pricing-result" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid #e8e8e1; font-size: 14px;">
+    <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+      <span style="color: #6d7175;">Destination ZIP:</span>
+      <span id="shopify-result-zip" style="font-weight: 600; color: #202223;"></span>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <span style="color: #6d7175;">Applicable Price:</span>
+      <span id="shopify-result-price" style="font-weight: 700; color: #008060; font-size: 16px;"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // CONFIGURATION: Replace with your actual Ngrok or Cloudflare secure HTTPS tunnel URL
+  const BACKEND_API_URL = "YOUR_TUNNEL_URL"; 
+  
+  const checkBtn = document.getElementById("shopify-check-price-btn");
+  const zipInput = document.getElementById("shopify-zip-input");
+  const resultDiv = document.getElementById("shopify-pricing-result");
+  const resultZip = document.getElementById("shopify-result-zip");
+  const resultPrice = document.getElementById("shopify-result-price");
+  
+  // Track product information in Liquid template context (defaults to "1" if empty)
+  const currentProductId = "{{ product.id }}" || "1";
+
+  checkBtn.addEventListener("click", function() {
+    const zipCode = zipInput.value.trim();
+    if (!zipCode) {
+      alert("Please enter a valid ZIP Code");
+      return;
+    }
+    
+    checkBtn.textContent = "Checking...";
+    checkBtn.disabled = true;
+    
+    fetch(`${BACKEND_API_URL}/api/get-price`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        product_id: currentProductId,
+        zip_code: zipCode
+      })
+    })
+    .then(response => {
+      if (!response.ok) {
+        throw new Error("HTTP error " + response.status);
+      }
+      return response.json();
+    })
+    .then(data => {
+      checkBtn.textContent = "Check Price";
+      checkBtn.disabled = false;
+      
+      if (data && data.price !== null) {
+        resultZip.textContent = zipCode;
+        resultPrice.textContent = data.price;
+        resultDiv.style.display = "block";
+        
+        // Dynamically locate and update the main product price displays on the storefront page
+        const shopifyPriceElements = document.querySelectorAll(
+          '.price-item--regular, .price__regular .price-item, [data-regular-price], .product-single__price, .product-item-meta__price'
+        );
+        
+        shopifyPriceElements.forEach(el => {
+          const originalText = el.getAttribute("data-original-price") || el.textContent.trim();
+          if (!el.getAttribute("data-original-price")) {
+            el.setAttribute("data-original-price", originalText);
+          }
+          el.innerHTML = `<span style="text-decoration: line-through; opacity: 0.6; font-size: 0.85em; margin-right: 8px;">${originalText}</span> ${data.price} (ZIP ${zipCode})`;
+        });
+      } else {
+        resultZip.textContent = zipCode;
+        resultPrice.textContent = "Standard Rate Applies";
+        resultDiv.style.display = "block";
+      }
+    })
+    .catch(error => {
+      console.error("Pricing API error:", error);
+      checkBtn.textContent = "Check Price";
+      checkBtn.disabled = false;
+      alert("Error contacting the pricing engine. Please verify the tunnel URL is running and CORS is enabled.");
+    });
+  });
+})();
+</script>

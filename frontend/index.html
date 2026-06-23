@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopify ZIP Pricing Storefront Simulator</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- External CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <div class="glass-card">
+            <div class="product-header">
+                <span class="badge">Storefront Simulator</span>
+                <h1 class="title">Gaming Mouse</h1>
+                <div class="price-container">
+                    <span id="price-original" class="price-original hidden">$1000</span>
+                    <span id="price-current" class="price-current">$1000</span>
+                </div>
+            </div>
+
+            <div class="widget-box">
+                <div class="widget-title">Check Delivery Location Price</div>
+                <div class="input-group">
+                    <input type="text" id="zip-input" class="input-zip" placeholder="Enter ZIP Code (e.g. 75028)">
+                    <button id="btn-check" class="btn-check">Check Price</button>
+                </div>
+
+                <div id="result-box" class="result-container">
+                    <div class="result-row">
+                        <span class="result-label">ZIP Code:</span>
+                        <span id="result-zip" class="result-value"></span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Applicable Price:</span>
+                        <span id="result-price" class="result-value highlight"></span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-buy">Buy Now</button>
+        </div>
+    </div>
+
+    <!-- External JS -->
+    <script src="app.js"></script>
+</body>
+</html>
