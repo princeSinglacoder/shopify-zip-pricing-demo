@@ -8,3 +8,10 @@ router = APIRouter(prefix="/api")
 @router.post("/get-price")
 def calculate_price(priceRequest: PriceRequest):
     return get_price(priceRequest)
+
+
+@router.get("/")
+def root():
+    return {
+        "message": "Shopify ZIP Pricing API is running"
+    }
