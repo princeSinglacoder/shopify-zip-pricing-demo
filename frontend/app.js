@@ -1,4 +1,5 @@
-const API_URL = "http://127.0.0.1:8000/api/get-price";
+const API_URL = "https://shopify-zip-pricing-demo-afxu.onrender.com/api/get-price";
+
 
 async function checkPrice() {
     const zipInput = document.getElementById("zip-input");
